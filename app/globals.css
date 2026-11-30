@@ -8,6 +8,10 @@
        article pages center identically — otherwise the scrollbar appearing
        shifts the whole centered shell (sidebar + site title) sideways. */
     scrollbar-gutter: stable;
+    /* Document scroller for the Back to Top control's @container queries.
+       scroll-state containment does not impose size containment, so this is
+       layout-neutral. */
+    container-type: scroll-state;
   }
 
   body {
@@ -555,6 +559,118 @@
   @media (prefers-reduced-motion: reduce) {
     .lightbox-close {
       transition: none;
+    }
+  }
+
+  /* Back to Top: self-contained control. The document scroller is declared as
+     a scroll-state container in the base layer above. */
+  .back-to-top-sentinel {
+    position: absolute;
+    top: 0;
+    width: 0;
+    height: 0;
+    visibility: hidden;
+  }
+
+  .back-to-top {
+    position: fixed;
+    right: 0.75rem;
+    bottom: 0.75rem;
+    z-index: 30;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 9999px;
+    background-color: var(--surface);
+    color: var(--ink);
+    cursor: pointer;
+    visibility: hidden;
+    opacity: 0;
+    translate: 0 0.75rem;
+    transition:
+      opacity 200ms ease,
+      translate 200ms ease,
+      visibility 200ms,
+      scale 150ms ease;
+  }
+
+  .back-to-top svg {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .back-to-top:hover {
+    border-color: var(--ink);
+  }
+
+  .back-to-top:active {
+    scale: 0.94;
+  }
+
+  .back-to-top:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+
+  @media (min-width: 768px) {
+    .back-to-top {
+      right: 1.5rem;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .back-to-top {
+      /* The primary nav is a fixed bottom bar: 2.75rem tall plus the safe-area
+         inset. Leave a 0.75rem gap above it. */
+      bottom: calc(2.75rem + 0.75rem + env(safe-area-inset-bottom));
+    }
+
+    /* The consent banner occupies the same band while it is open. */
+    body:has([aria-label="Analytics consent"]) .back-to-top[data-visible] {
+      visibility: hidden;
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .back-to-top {
+      transition: none;
+    }
+  }
+
+  /* Native path: show only once there is somewhere to scroll back to. */
+  @supports (container-type: scroll-state) {
+    @container scroll-state(scrollable: top) {
+      .back-to-top {
+        visibility: visible;
+        opacity: 1;
+        translate: 0 0;
+      }
+    }
+  }
+
+  /* Fallback: keep it usable without JS, then let the component's observer
+     take over once it reports the initial scroll position. */
+  @supports not (container-type: scroll-state) {
+    .back-to-top {
+      visibility: visible;
+      opacity: 1;
+      translate: 0 0;
+    }
+
+    .back-to-top[data-scroll-state="ready"] {
+      visibility: hidden;
+      opacity: 0;
+      translate: 0 0.75rem;
+    }
+
+    .back-to-top[data-scroll-state="ready"][data-visible="true"] {
+      visibility: visible;
+      opacity: 1;
+      translate: 0 0;
     }
   }
 

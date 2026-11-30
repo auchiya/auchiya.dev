@@ -3,6 +3,7 @@ import { Archivo, Inter, PT_Serif } from "next/font/google";
 import { site } from "@/content/site";
 import "./globals.css";
 import { Analytics } from "./components/Analytics";
+import { BackToTop } from "./components/BackToTop";
 import { ConsentBanner } from "./components/ConsentBanner";
 import { SiteShell } from "./components/SiteShell";
 
@@ -101,6 +102,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body>
         <Analytics />
         <ConsentBanner />
+        <BackToTop />
         <SiteShell>{children}</SiteShell>
       </body>
     </html>
