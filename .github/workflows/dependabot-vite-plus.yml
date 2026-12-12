@@ -1,0 +1,38 @@
+name: Align Vite+ on Dependabot PRs
+
+on:
+  pull_request:
+    types: [opened, synchronize]
+
+permissions:
+  contents: write
+
+jobs:
+  align-vite-plus:
+    if: github.actor == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout PR branch
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.head_ref }}
+          fetch-depth: 0
+
+      - name: Setup Vite+
+        uses: voidzero-dev/setup-vp@v1
+
+      - name: Run vp migrate
+        env:
+          npm_config_ignore_scripts: "true"
+        run: |
+          vp migrate --no-interactive --no-hooks --no-agent --no-editor
+
+      - name: Commit aligned changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: align Vite+ toolchain versions via vp migrate"
+            git push
+          fi
