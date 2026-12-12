@@ -3,19 +3,22 @@ name: Align Vite+ on Dependabot PRs
 on:
   pull_request:
     types: [opened, synchronize]
+  workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
   align-vite-plus:
-    if: github.actor == 'dependabot[bot]'
+    if: >-
+      (github.event_name == 'pull_request' && github.actor == 'dependabot[bot]' && github.head_ref != 'master') ||
+      (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/master' && startsWith(github.ref, 'refs/heads/dependabot/'))
     runs-on: ubuntu-latest
     steps:
       - name: Checkout PR branch
         uses: actions/checkout@v7
         with:
-          ref: ${{ github.head_ref }}
+          ref: ${{ github.head_ref || github.ref }}
           fetch-depth: 0
           token: ${{ secrets.WORKFLOW_TOKEN }}
 
