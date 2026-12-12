@@ -13,3 +13,8 @@ updates:
       dependencies:
         patterns:
           - "*"
+      vite-plus:
+        patterns:
+          - "vite-plus"
+          - "@voidzero-dev/vite-plus-*"
+          - "vitest"
